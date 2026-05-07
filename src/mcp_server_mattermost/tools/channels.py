@@ -245,3 +245,30 @@ async def create_direct_channel(
     """
     data = await client.create_direct_channel(user_ids=[user_id_1, user_id_2])
     return Channel(**data)
+
+
+@tool(
+    annotations={"destructiveHint": False, "idempotentHint": True},
+    tags={ToolTag.MATTERMOST, ToolTag.CHANNEL},
+    meta={"capability": Capability.CREATE},
+)
+async def create_group_channel(
+    user_ids: Annotated[
+        list[UserId],
+        Field(
+            min_length=3,
+            max_length=7,
+            description="3-7 user IDs participating in the group DM",
+        ),
+    ],
+    client: MattermostClient = Depends(get_client),  # noqa: B008
+) -> Channel:
+    """Create a group direct message channel for 3-7 users.
+
+    Returns the existing group DM channel if one already exists for the same
+    set of users. Use this to get a channel ID for sending messages to a small
+    private group without creating a named channel.
+    Then use post_message with the returned channel_id to send messages.
+    """
+    data = await client.create_group_channel(user_ids=list(user_ids))
+    return Channel(**data)

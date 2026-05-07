@@ -296,6 +296,31 @@ class TestCreateDirectChannel:
         )
 
 
+class TestCreateGroupChannel:
+    """Tests for create_group_channel tool (Mindfield fork addition)."""
+
+    async def test_create_group_channel(self, mock_client: AsyncMock) -> None:
+        """Test creating a group DM returns a Channel model of type G."""
+        mock_client.create_group_channel.return_value = make_channel_data(
+            id="gm1234567890123456789012",
+            type="G",
+        )
+
+        user_ids = [
+            "us1234567890123456789012",
+            "us2234567890123456789012",
+            "us3234567890123456789012",
+        ]
+        result = await channels.create_group_channel(
+            user_ids=user_ids,
+            client=mock_client,
+        )
+
+        assert isinstance(result, Channel)
+        assert result.type == "G"
+        mock_client.create_group_channel.assert_called_once_with(user_ids=user_ids)
+
+
 class TestErrorHandling:
     """Tests for error handling in channel tools."""
 

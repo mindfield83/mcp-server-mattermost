@@ -546,6 +546,24 @@ class MattermostClient:
         result = await self.post("/channels/direct", json=user_ids)
         return result if isinstance(result, dict) else {}
 
+    async def create_group_channel(
+        self,
+        user_ids: list[str],
+    ) -> dict[str, Any]:
+        """Create a group direct message channel for 3-7 users.
+
+        If a group DM channel already exists for the same set of users,
+        Mattermost returns the existing channel.
+
+        Args:
+            user_ids: List of 3-7 user IDs (Mattermost rejects shorter or longer lists)
+
+        Returns:
+            Created or existing channel object (type="G")
+        """
+        result = await self.post("/channels/group", json=user_ids)
+        return result if isinstance(result, dict) else {}
+
     async def get_me(self) -> dict[str, Any]:
         """Get current user's profile.
 

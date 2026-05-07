@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0+mindfield.1] - 2026-05-07
+
+Mindfield-Fork von cloud-ru-tech/mcp-server-mattermost@v0.4.0.
+
+### Added
+- New `create_group_channel` tool: opens or fetches a group direct message
+  channel for 3-7 users (Mattermost API `POST /api/v4/channels/group`).
+  Mirrors the existing `create_direct_channel` pattern. Required for
+  cross-team broadcast use cases (e.g. ad-hoc DM to multiple colleagues).
+- Companion client method `MattermostClient.create_group_channel(user_ids)`.
+
+### Changed
+- Local version identifier `+mindfield.1` (PEP 440) to mark the fork.
+
 ## [0.4.0] - 2026-03-24
 
 ### Breaking Changes
