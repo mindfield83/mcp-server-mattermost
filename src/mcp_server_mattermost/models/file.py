@@ -40,3 +40,13 @@ class FileLink(MattermostResponse):
     """Public file download link."""
 
     link: str = Field(description="Public download URL")
+
+
+class FileDownloadResult(MattermostResponse):
+    """Result of downloading a file attachment to local disk."""
+
+    file_id: str = Field(description="Source file identifier")
+    path: str = Field(description="Absolute local path the file was written to")
+    name: str = Field(description="Original file name in Mattermost")
+    size: int = Field(description="File size in bytes")
+    mime_type: str = Field(default="", description="MIME type reported by Mattermost")

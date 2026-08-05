@@ -6,7 +6,7 @@
 
 Let AI assistants read, search, and post in your Mattermost workspace
 
-37 tools · Channels · Messages · Reactions · Threads · Files · Users
+41 tools · Channels · Messages · Reactions · Threads · Files · Users
 
 [![MCP Server](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io/)
 [![PyPI version](https://badge.fury.io/py/mcp-server-mattermost.svg)](https://pypi.org/project/mcp-server-mattermost/)
@@ -24,7 +24,7 @@ Let AI assistants read, search, and post in your Mattermost workspace
 **Messages** — send, search, edit, delete with rich attachments<br>
 **Reactions & Threads** — emoji reactions, pins, full thread history<br>
 **Users & Teams** — lookup, search, status<br>
-**Files** — upload, metadata, download links<br>
+**Files** — upload, metadata, download attachments to disk<br>
 **Bookmarks** — save links and files in channels (Entry+ edition)
 
 ## Example Queries
@@ -110,13 +110,16 @@ Once configured, you can ask your AI assistant:
 </details>
 
 <details>
-<summary>Files (3 tools)</summary>
+<summary>Files (6 tools)</summary>
 
 | Tool | Description | Key Parameters |
 |------|-------------|----------------|
 | `upload_file` | Upload a file | `channel_id`, `file_path` ✓ |
 | `get_file_info` | Get file metadata | `file_id` ✓ |
 | `get_file_link` | Get download link | `file_id` ✓ |
+| `download_file` | Download an attachment to local disk | `file_id` ✓, `save_dir` |
+| `download_post_files` | Download every attachment of a message | `post_id` ✓, `save_dir` |
+| `post_files` | Upload local files and post them in one step | `channel_id` ✓, `file_paths` ✓, `message` |
 
 </details>
 

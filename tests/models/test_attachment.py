@@ -167,3 +167,75 @@ class TestAttachmentSerialization:
         assert result["fields"] == [{"title": "Priority", "value": "High", "short": True}]
         assert result["footer"] == "Bot"
         assert result["ts"] == 1706400000
+
+
+class TestAttachmentAction:
+    """Tests for interactive buttons and dropdowns."""
+
+    def test_button_serialises_with_integration(self):
+        """A button carries its endpoint and context into the API dict."""
+        from mcp_server_mattermost.models import Attachment, AttachmentAction, AttachmentActionIntegration
+
+        attachment = Attachment(
+            title="Rechnung ohne Buchungssatz",
+            actions=[
+                AttachmentAction(
+                    id="ack",
+                    name="Erledigt",
+                    style="primary",
+                    integration=AttachmentActionIntegration(
+                        url="https://todo.example.com/mattermost/action",
+                        context={"action": "ack", "order": 50916},
+                    ),
+                )
+            ],
+        )
+        result = attachment.to_api_dict()
+
+        action = result["actions"][0]
+        assert action["name"] == "Erledigt"
+        assert action["type"] == "button"
+        assert action["integration"]["url"] == "https://todo.example.com/mattermost/action"
+        assert action["integration"]["context"]["order"] == 50916
+
+    def test_select_without_entries_is_rejected(self):
+        """A dropdown needs options or a data_source."""
+        from mcp_server_mattermost.models import AttachmentAction, AttachmentActionIntegration
+
+        with pytest.raises(ValidationError):
+            AttachmentAction(
+                name="Zuweisen",
+                type="select",
+                integration=AttachmentActionIntegration(url="https://example.com/a"),
+            )
+
+    def test_button_with_options_is_rejected(self):
+        """Options only make sense on a dropdown."""
+        from mcp_server_mattermost.models import AttachmentAction, AttachmentActionIntegration, AttachmentActionOption
+
+        with pytest.raises(ValidationError):
+            AttachmentAction(
+                name="Erledigt",
+                type="button",
+                options=[AttachmentActionOption(text="Ja", value="yes")],
+                integration=AttachmentActionIntegration(url="https://example.com/a"),
+            )
+
+    def test_select_with_options_serialises(self):
+        """A valid dropdown keeps its options."""
+        from mcp_server_mattermost.models import AttachmentAction, AttachmentActionIntegration, AttachmentActionOption
+
+        action = AttachmentAction(
+            name="Wer übernimmt?",
+            type="select",
+            options=[
+                AttachmentActionOption(text="Stefanie", value="stefanie.tabel"),
+                AttachmentActionOption(text="Monika", value="monika.rohrer"),
+            ],
+            integration=AttachmentActionIntegration(url="https://example.com/a"),
+        )
+        result = action.to_api_dict()
+
+        assert result["type"] == "select"
+        assert [o["value"] for o in result["options"]] == ["stefanie.tabel", "monika.rohrer"]
+        assert "data_source" not in result

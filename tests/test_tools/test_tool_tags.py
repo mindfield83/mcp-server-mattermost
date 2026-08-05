@@ -16,6 +16,7 @@ for _tool in (
     "get_channel_members",
     "add_user_to_channel",
     "create_direct_channel",
+    "create_group_channel",
 ):
     _TOOL_TO_MODULE[_tool] = "channels"
 for _tool in ("post_message", "get_channel_messages", "search_messages", "update_message", "delete_message"):
@@ -26,7 +27,14 @@ for _tool in ("get_me", "get_user", "get_user_by_username", "search_users", "get
     _TOOL_TO_MODULE[_tool] = "users"
 for _tool in ("list_teams", "get_team", "get_team_members"):
     _TOOL_TO_MODULE[_tool] = "teams"
-for _tool in ("upload_file", "get_file_info", "get_file_link"):
+for _tool in (
+    "upload_file",
+    "get_file_info",
+    "get_file_link",
+    "download_file",
+    "download_post_files",
+    "post_files",
+):
     _TOOL_TO_MODULE[_tool] = "files"
 for _tool in (
     "list_bookmarks",
@@ -82,7 +90,7 @@ class TestToolCount:
     """Verify expected number of tools are registered."""
 
     async def test_total_tool_count(self, all_tools):
-        assert len(all_tools) == 37, f"Expected 37 tools, got {len(all_tools)}: {list(all_tools.keys())}"
+        assert len(all_tools) == 41, f"Expected 41 tools, got {len(all_tools)}: {list(all_tools.keys())}"
 
     async def test_no_unexpected_tools(self, all_tools):
         """Catch new tools not in _TOOL_TO_MODULE."""

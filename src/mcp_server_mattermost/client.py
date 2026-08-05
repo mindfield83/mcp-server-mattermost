@@ -221,14 +221,13 @@ class MattermostClient:
 
         return None
 
-    def _handle_response(self, response: httpx.Response) -> dict[str, Any] | list[Any] | None:
-        """Handle HTTP response and map errors to exceptions.
+    def _raise_for_error_status(self, response: httpx.Response) -> None:
+        """Map HTTP error status codes to exceptions.
+
+        Shared by JSON and binary response handling.
 
         Args:
             response: HTTP response from API
-
-        Returns:
-            Parsed JSON body or None for empty responses
 
         Raises:
             AuthenticationError: If authentication failed (401)
@@ -257,6 +256,23 @@ class MattermostClient:
             message, error_id = self._parse_error_response(response)
             msg = f"Client error: {message}"
             raise MattermostAPIError(msg, status_code=response.status_code, error_id=error_id)
+
+    def _handle_response(self, response: httpx.Response) -> dict[str, Any] | list[Any] | None:
+        """Handle HTTP response and map errors to exceptions.
+
+        Args:
+            response: HTTP response from API
+
+        Returns:
+            Parsed JSON body or None for empty responses
+
+        Raises:
+            AuthenticationError: If authentication failed (401)
+            NotFoundError: If resource not found (404)
+            RateLimitError: If rate limited (429)
+            MattermostAPIError: For other API errors (4xx, 5xx)
+        """
+        self._raise_for_error_status(response)
 
         if not response.content:
             return None
@@ -1026,6 +1042,31 @@ class MattermostClient:
         """
         result = await self.get(f"/files/{file_id}/link")
         return result if isinstance(result, dict) else {}
+
+    async def download_file(self, file_id: str) -> bytes:
+        """Download raw file content.
+
+        Unlike the other endpoints this returns binary data, so the JSON
+        parsing in _handle_response is skipped and only the error mapping
+        is applied.
+
+        Args:
+            file_id: File identifier
+
+        Returns:
+            Raw file bytes
+        """
+        retrying = self._make_retrying()
+
+        @retrying
+        async def _do_download() -> bytes:
+            self._log_http_request("GET", f"/files/{file_id}")
+            response = await self._http.get(f"/files/{file_id}")
+            self._log_http_response(response.status_code)
+            self._raise_for_error_status(response)
+            return response.content
+
+        return await _do_download()
 
     # === Bookmarks API ===
 

@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0+mindfield.2] - 2026-08-05
+
+### Added
+- `download_file` tool: fetches an attachment to the local filesystem and
+  returns the path, so screenshots, PDFs and spreadsheets sent in a chat can
+  actually be opened. Until now the server could only upload.
+- `download_post_files` tool: downloads every attachment of one message in a
+  single call.
+- `post_files` tool: uploads local files and posts them in one step, which is
+  the usual way to send an image or a generated report into a channel.
+- Companion client method `MattermostClient.download_file(file_id)` returning
+  raw bytes.
+- Interactive message actions: `AttachmentAction`, `AttachmentActionIntegration`
+  and `AttachmentActionOption` models plus an `actions` field on `Attachment`.
+  Readers can answer a message with a button or a dropdown instead of typing;
+  the click reaches an integration endpoint.
+
+### Changed
+- Error mapping split out of `_handle_response` into `_raise_for_error_status`
+  so binary responses get the same error handling without JSON parsing.
+- Downloaded files are prefixed with the first 8 characters of the file ID.
+  Attachments frequently share a name (screenshots are all `Unbenannt.JPG`)
+  and would otherwise overwrite each other.
+
+### Fixed
+- Tool registry guards in the test suite were still at 37 tools and did not
+  know `create_group_channel` from the previous fork commit, leaving four
+  tests red. Registry now covers all 41 tools.
+
 ## [0.4.0+mindfield.1] - 2026-05-07
 
 Mindfield-Fork von cloud-ru-tech/mcp-server-mattermost@v0.4.0.
