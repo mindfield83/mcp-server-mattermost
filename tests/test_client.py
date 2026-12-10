@@ -1687,17 +1687,14 @@ class TestMattermostClientFilesAPI:
 
         respx.post("https://test.mattermost.com/api/v4/files").mock(side_effect=capture_request)
 
-        file_content = "important data for retry test"
-        temp_file = tmp_path / "test.txt"
-        temp_file.write_text(file_content)
+        file_content = b"PK\x03\x04\x00\xff\r\n--boundary--"
+        temp_file = tmp_path / "test.zip"
+        temp_file.write_bytes(file_content)
 
         async with client.lifespan():
             await client.upload_file("ch123", str(temp_file))
 
-        assert len(request_bodies) == 2
-        # Both requests should contain the file content (in multipart encoding)
-        assert file_content.encode() in request_bodies[0]
-        assert file_content.encode() in request_bodies[1]
+        assert request_bodies == [file_content, file_content]
 
     @pytest.mark.asyncio
     async def test_relative_path_resolved(self, mock_settings, tmp_path, monkeypatch):

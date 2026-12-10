@@ -1010,8 +1010,8 @@ class MattermostClient:
             response = await self._http.post(
                 "/files",
                 params={"channel_id": channel_id, "filename": filename},
-                data={"channel_id": channel_id},
-                files={"files": (filename, content)},
+                headers={"Content-Type": "application/octet-stream"},
+                content=content,
             )
             self._log_http_response(response.status_code)
             return self._handle_response(response)
